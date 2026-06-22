@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/Card";
 import { Reveal } from "@/components/ui/Reveal";
+import { CardCarousel } from "@/components/ui/CardCarousel";
 
 type Plan = {
   name: string;
@@ -126,7 +127,11 @@ export function Plans() {
           </p>
         </Reveal>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-3">
+        <CardCarousel
+          className="mt-6"
+          gridClass="md:grid-cols-3"
+          label="Forfaits mensuels après livraison"
+        >
           {PLANS.map((plan, i) => (
             <Reveal key={plan.name} delay={i * 0.08} className="flex">
               <Card featured={plan.featured} glass className="w-full">
@@ -134,7 +139,7 @@ export function Plans() {
               </Card>
             </Reveal>
           ))}
-        </div>
+        </CardCarousel>
 
         <Reveal>
           <p className="mt-16 font-[family-name:var(--font-display)] text-[1.15rem] font-semibold">

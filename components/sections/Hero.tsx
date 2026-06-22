@@ -47,9 +47,18 @@ export function Hero() {
               d&apos;une agence, par un seul interlocuteur, à un prix juste.
             </p>
 
+            <p
+              className="intro-rise mx-auto mt-4 max-w-xl px-2 text-xs leading-relaxed text-white/55 [text-shadow:0_1px_16px_rgba(0,0,0,0.7)] md:text-sm"
+              style={{ animationDelay: "0.34s" }}
+            >
+              Vous n&apos;avez rien à configurer, rien à héberger, rien à maintenir
+              techniquement. Je m&apos;occupe de tout — vous gérez votre business,
+              pas votre site.
+            </p>
+
             <div
               className="intro-rise my-8 flex items-center justify-center gap-2"
-              style={{ animationDelay: "0.36s" }}
+              style={{ animationDelay: "0.46s" }}
             >
               <span className="relative flex h-3 w-3 items-center justify-center">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75" />
@@ -62,7 +71,7 @@ export function Hero() {
 
             <div
               className="intro-rise flex flex-wrap items-center justify-center gap-4"
-              style={{ animationDelay: "0.46s" }}
+              style={{ animationDelay: "0.58s" }}
             >
               <LiquidButton
                 href={WHATSAPP_URL}

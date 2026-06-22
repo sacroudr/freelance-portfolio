@@ -1,7 +1,14 @@
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
+import { CardCarousel } from "@/components/ui/CardCarousel";
 import { WHATSAPP_URL } from "@/lib/site";
+import {
+  GOOGLE_BUSINESS_BONUS_VALUE,
+  LAUNCH_BONUS_SLOTS_REMAINING,
+} from "@/data/offer";
+
+type Bonus = { label: string; value?: string };
 
 type Pack = {
   tier: string;
@@ -9,6 +16,8 @@ type Pack = {
   who: string;
   specs: { k: string; v: string }[];
   features: string[];
+  bonuses?: Bonus[]; // always-included bonuses, shown as standalone blocks
+  launchBonus?: string; // free launch bonus, gated by LAUNCH_BONUS_SLOTS_REMAINING
   anchor: string;
   price: string;
   cta: string;
@@ -19,7 +28,7 @@ const PACKS: Pack[] = [
   {
     tier: "Standard",
     name: "Essentiel",
-    who: "Vous n'existez pas encore en ligne — ou votre site actuel fait fuir vos clients. Ce pack vous installe une présence professionnelle et crédible, rapidement.",
+    who: "Aujourd'hui, un client qui vous cherche sur Google ne vous trouve pas — ou trouve un concurrent à la place. Ce pack inverse ça en moins de 14 jours : vous devenez la première chose qu'il voit, et le premier qu'il appelle.",
     specs: [
       { k: "Livraison", v: "≤ 14 jours" },
       { k: "Pages", v: "5 – 7" },
@@ -29,12 +38,17 @@ const PACKS: Pack[] = [
     features: [
       "Design sur mesure validé avant développement — aucune surprise à la livraison",
       "Vos clients vous trouvent sur Google : pages optimisées SEO dès le premier jour",
-      "Fiche Google Business configurée et vérifiée — vous apparaissez sur Maps",
       "Bouton WhatsApp direct : un prospect clique, il vous contacte en 2 secondes",
       "Formulaire de contact avec notification email instantanée",
       "Site rapide sur mobile même en 4G — aucun visiteur ne repart pour cause de lenteur",
       "Nom de domaine + hébergement offerts la première année",
       "Le code vous appartient — vous n'êtes jamais dépendant de moi",
+    ],
+    bonuses: [
+      {
+        label: "Fiche Google Business configurée et optimisée — vous apparaissez sur Maps",
+        value: GOOGLE_BUSINESS_BONUS_VALUE,
+      },
     ],
     anchor: "Agence : 8 000 – 30 000 DH",
     price: "5 000 – 8 000",
@@ -60,6 +74,14 @@ const PACKS: Pack[] = [
       "Site multilingue : touchez des clients francophones, arabophones et internationaux",
       "Formation incluse : vous êtes autonome dès le premier jour",
     ],
+    bonuses: [
+      {
+        label: "Fiche Google Business configurée et optimisée — vous apparaissez sur Maps",
+        value: GOOGLE_BUSINESS_BONUS_VALUE,
+      },
+    ],
+    launchBonus:
+      "Séance photo professionnelle de votre local ou de vos produits, offerte",
     anchor: "Agence sur mesure : 25 000 – 60 000 DH",
     price: "10 000 – 18 000",
     cta: "Demander un devis",
@@ -124,6 +146,45 @@ function PackContent({ pack }: { pack: Pack }) {
       </ul>
 
       <div className="mt-auto pt-8">
+        {/* Standalone bonus blocks (Hormozi: bonuses with a displayed value
+            widen the price-to-value gap more than another feature bullet). */}
+        {(pack.bonuses?.length || (pack.launchBonus && LAUNCH_BONUS_SLOTS_REMAINING > 0)) && (
+          <div className="mb-6 flex flex-col gap-2.5">
+            {pack.bonuses?.map((b, i) => (
+              <div
+                key={i}
+                className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/[0.07] p-3"
+              >
+                <p className="font-[family-name:var(--font-mono)] text-[0.58rem] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+                  Bonus inclus
+                </p>
+                <p className="mt-1 text-[0.84rem] leading-snug text-[var(--ink)]/85">
+                  {b.label}
+                </p>
+                {b.value && (
+                  <p className="mt-1 text-[0.76rem] text-[var(--muted)]">
+                    <s>valeur estimée {b.value}</s>{" "}
+                    <span className="font-semibold text-[var(--accent)]">
+                      — offerte
+                    </span>
+                  </p>
+                )}
+              </div>
+            ))}
+
+            {pack.launchBonus && LAUNCH_BONUS_SLOTS_REMAINING > 0 && (
+              <div className="rounded-xl border border-[var(--accent)]/45 bg-[var(--accent)]/[0.1] p-3">
+                <p className="font-[family-name:var(--font-mono)] text-[0.58rem] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+                  Bonus de lancement · {LAUNCH_BONUS_SLOTS_REMAINING} premiers clients
+                </p>
+                <p className="mt-1 text-[0.84rem] leading-snug text-[var(--ink)]/85">
+                  {pack.launchBonus}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
         <p className="text-[0.8rem] text-[var(--muted)]">
           <s className="decoration-[var(--accent)]">{pack.anchor}</s>
         </p>
@@ -160,7 +221,11 @@ export function Packs() {
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <CardCarousel
+          className="mt-14"
+          gridClass="md:grid-cols-2 lg:grid-cols-3"
+          label="Offres de création de site"
+        >
           {PACKS.map((pack, i) => (
             <Reveal key={pack.name} delay={i * 0.08} className="flex">
               <Card featured={pack.featured} glass className="w-full">
@@ -168,7 +233,38 @@ export function Packs() {
               </Card>
             </Reveal>
           ))}
-        </div>
+        </CardCarousel>
+
+        {/* Guarantee — risk reversal, kept visually distinct (P2). */}
+        <Reveal delay={0.1}>
+          <div className="card-surface mt-8 flex flex-col gap-5 rounded-[var(--radius)] border border-[var(--accent)]/40 bg-[var(--accent)]/[0.06] p-7 shadow-[0_0_50px_-20px_rgba(124,140,255,0.45)] sm:flex-row sm:items-center sm:gap-7 sm:p-9">
+            <div className="flex shrink-0 items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--accent)]/50 bg-[var(--accent)]/10 text-[var(--accent)]">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                  aria-hidden
+                >
+                  <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </span>
+              <h3 className="text-[1.35rem] leading-tight">Garantie 30 jours</h3>
+            </div>
+            <p className="max-w-[68ch] text-[0.95rem] leading-relaxed text-[var(--muted-dark)]">
+              Après la mise en ligne, vous avez 30 jours pour me signaler tout ce
+              qui ne vous convient pas — bug, ajustement de design, contenu à
+              revoir. Je corrige sans frais supplémentaire. Si après ce délai le
+              site ne fonctionne toujours pas comme convenu dans le devis initial,
+              je continue à corriger jusqu&apos;à ce que ce soit réglé.
+            </p>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

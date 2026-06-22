@@ -5,7 +5,9 @@ import { Packs } from "@/components/sections/Packs";
 import { Plans } from "@/components/sections/Plans";
 import { Options } from "@/components/sections/Options";
 import { Process } from "@/components/sections/Process";
+import { SocialProof } from "@/components/sections/SocialProof";
 import { About } from "@/components/sections/About";
+import { CapacityNote } from "@/components/sections/CapacityNote";
 import { CtaFinal } from "@/components/sections/CtaFinal";
 
 export default function Home() {
@@ -21,7 +23,9 @@ export default function Home() {
           <Plans />
           <Options />
           <Process />
+          <SocialProof />
           <About />
+          <CapacityNote />
           <CtaFinal />
         </div>
       </main>
